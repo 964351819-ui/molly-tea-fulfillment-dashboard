@@ -767,6 +767,57 @@ section[aria-label="周报核心数据"], #weekly-report > section:first-child {
   #weekly-profile-content td:first-child { white-space: normal; max-width: 90px; }
   #weekly-changes button { flex: 1 1 110px; }
 }
+
+#weekly-search {
+  position: relative; display: flex; flex-wrap: nowrap; gap: 6px; padding: 2px 10px 2px 13px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--field);
+  width: min(390px, calc(100% - 58px));
+}
+#weekly-search:focus-within { border-color: var(--swatch); box-shadow: 0 0 0 3px var(--selection); }
+#weekly-global { flex: 1; min-width: 0; height: 34px; outline: none; }
+#weekly-search > button { flex: none; font-weight: 500; font-size: 13px; }
+#weekly-matches {
+  position: absolute; z-index: 12; top: calc(100% + 6px); left: 0; right: 0;
+  background: var(--card); padding: 6px; border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 10px 28px #241c161c; max-height: min(46vh,360px); overflow: auto;
+}
+#weekly-matches button, .city-link {
+  width: 100%; display: grid; text-align: left; border: none; padding: 9px; border-radius: 7px;
+  background: transparent; color: var(--ink); font-size: 14px;
+}
+#weekly-matches button:hover, #weekly-matches button:focus-visible, .city-link:hover { background: var(--selection); }
+#weekly-matches small, #weekly-matches p, #weekly-report-findings small { color: var(--muted); font-size: 12px; }
+#weekly-matches .text-button { color: var(--green); }
+#weekly-summary { white-space: normal; line-height: 1.6; }
+.brief-main, .brief-deltas { display: flex; align-items: baseline; gap: 8px 18px; flex-wrap: wrap; }
+.brief-main strong { font-size: 28px; line-height: 1.2; letter-spacing: -.025em; font-weight: 600; }
+.brief-deltas { color: var(--muted); font-size: 13px; margin: 7px 0 14px; }
+.brief-follow { border-top: 1px solid var(--line); padding-top: 12px; }
+#weekly-summary button { padding-bottom: 0; }
+#weekly-report-findings { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+#weekly-report-findings h3 { font-size: 15px; font-weight: 600; }
+#weekly-report-findings small { display: block; margin: 4px 0 10px; }
+.city-link, .signal { display: grid; align-items: center; gap: 8px; grid-template-columns: 1fr 1fr 1fr 10px; padding: 11px 4px; font-size: 14px; border-top: 1px solid var(--line); border-radius: 0; }
+.city-link strong, .city-link span:last-child { text-align: right; color: var(--green); }
+.signal { grid-template-columns: 1.3fr 1fr 1fr; }
+.signal > :not(:first-child) { text-align: right; }
+#methods-dialog { width: min(820px,calc(100vw - 24px)); }
+.guide { display: grid; grid-template-columns: 170px 1fr; height: min(530px,70dvh); }
+.guide nav { padding: 14px; background: var(--field); overflow: auto; }
+.guide nav button { display: block; width: 100%; border: 0; background: transparent; text-align: left; font-size: 14px; color: var(--muted); padding: 10px 13px; border-radius: 8px; white-space: nowrap; }
+.guide nav button:hover, .guide nav button[aria-pressed=true] { background: var(--selection); color: var(--green); font-weight: 600; }
+.guide-content { overflow: auto; padding: 22px 26px; }
+.guide-content h3 { font-size: 18px; color: var(--green); }
+#methods-dialog .guide .methods { padding: 15px 0; }
+.guide .methods dd { font-size: 14px; }
+@media(max-width:720px) {
+  #weekly-report-findings { grid-template-columns: 1fr; }
+  .guide { display: flex; flex-direction: column; }
+  .guide nav { display: flex; flex: none; padding: 8px; }
+  .guide nav button { width: auto; }
+  .guide-content { padding: 16px; }
+  .city-link, .signal { font-size: 12px; gap: 4px; }
+}
 </style>
 </head>
 <body>
@@ -776,7 +827,7 @@ section[aria-label="周报核心数据"], #weekly-report > section:first-child {
       <div class="quick-tools">
         <button id="mode-toggle" aria-label="切换深浅模式">☀</button>
         <button id="appearance-open" popovertarget="appearance-dialog" title="主题色与背景" aria-label="主题色与背景"><span class="appearance-dot"></span></button>
-        <button id="methods-open" title="指标口径" aria-label="指标口径">!</button>
+        <button id="methods-open" title="看板说明书" aria-label="看板说明书">!</button>
       </div>
       <nav class="report-tabs" aria-label="看板页面">
         <button data-view="weekly-report" aria-current="page">履约周报</button>
@@ -799,7 +850,11 @@ section[aria-label="周报核心数据"], #weekly-report > section:first-child {
       <section id="view-weekly" aria-labelledby="weekly-title" hidden>
   <h2 id="weekly-title" hidden>履约周报</h2>
   <div class="review-tools">
-    <form id="weekly-search"><input id="weekly-global" type="search" placeholder="搜索城市、门店或编号" aria-label="全局门店搜索" required><button class="text-button">查门店</button></form>
+    <form id="weekly-search" role="search">
+      <input id="weekly-global" type="search" placeholder="搜索城市、门店或编号" aria-label="搜索城市、门店或编号" autocomplete="off" aria-controls="weekly-matches" aria-expanded="false">
+      <button class="text-button" disabled>搜索</button>
+      <div id="weekly-matches" hidden></div>
+    </form>
     <button class="text-button" id="weekly-fullscreen">全屏</button>
   </div>
   <p id="weekly-checks" role="status"></p>
@@ -812,7 +867,7 @@ section[aria-label="周报核心数据"], #weekly-report > section:first-child {
       <p id="weekly-space"></p>
       <div id="weekly-changes"></div>
       <p class="comparison-caption" id="weekly-comparison"></p>
-      <details class="weekly-insights"><summary>查看优先排查城市</summary><ul class="weekly-findings" id="weekly-findings"></ul></details>
+      <details class="weekly-insights"><summary>查看优先排查城市</summary><div id="weekly-findings"></div></details>
     </section>
     <div class="weekly-detail surface">
     <div class="weekly-detail-bar">
@@ -849,7 +904,7 @@ section[aria-label="周报核心数据"], #weekly-report > section:first-child {
       <p class="weekly-redacted">竞品与饮品行业的支付单量、门店数及净客单按脱敏口径展示。</p>
     </section>
     <section class="weekly-part surface review-grid">
-        <div><div class="section-head"><h2>本周摘要</h2><button id="weekly-copy" class="text-button">复制摘要</button></div><p id="weekly-summary"></p></div>
+        <div><div class="section-head"><h2>本周摘要</h2><button id="weekly-copy" class="text-button">复制摘要</button></div><div id="weekly-summary"></div></div>
         <div><div class="section-head"><h2>历史趋势</h2><div class="weekly-actions">
           <select id="weekly-trend-key" aria-label="趋势指标"><option value="user">用户 T 准时率</option><option value="paid">支付单量</option><option value="t8">T8 准时率</option><option value="ready">出餐及时率</option><option value="pickup">5 分钟接起率</option><option value="wait">等餐秒数</option><option value="closed">闭环率</option><option value="cancel">物流责取消率</option></select>
           <select id="weekly-depth" aria-label="展示周期数"><option value="4">近 4 期</option><option value="8">近 8 期</option><option value="12">近 12 期</option></select></div></div>
@@ -877,7 +932,7 @@ section[aria-label="周报核心数据"], #weekly-report > section:first-child {
     </section>
     <section class="surface weekly-part" aria-labelledby="weekly-review-heading">
       <div class="section-head"><h2 id="weekly-review-heading">本期诊断</h2></div>
-      <ul class="weekly-findings" id="weekly-report-findings"></ul>
+      <div id="weekly-report-findings"></div>
     </section>
   </div>
 </section>
@@ -900,14 +955,8 @@ section[aria-label="周报核心数据"], #weekly-report > section:first-child {
     </div>
   </div>
   <dialog id="methods-dialog" class="panel-dialog" aria-labelledby="methods-title">
-    <div class="dialog-header"><h2 id="methods-title">指标口径</h2><button class="btn" data-close="methods-dialog" aria-label="关闭">×</button></div>
-    <dl class="dialog-body methods">
-      <dt>履约周报</dt><dd>日均支付单量按统计期自然日计算。较行业、较上周均为本期减去对照值，百分比的差值以百分点（pp）表示。破折号表示缺少可比数据。</dd>
-      <dt>建议承诺时间</dt><dd>建议值为实际出餐时间加 3 分钟。承诺与实际的差值超过 4 分钟时标红。</dd>
-      <dt>优先级与复核</dt><dd>连续偏长至少两期、差值达到 6 分钟且单量位于偏长门店前 25%（含并列）列为紧急。其余持续或再次偏长列为重点，其他偏长列为关注。出餐及时率、接起率低于品牌或等餐高于品牌均为排查线索。连续期数按已导入的相邻报告计算。</dd>
-      <dt>比较范围</dt><dd>周报环比采用平台提供的上周数据。门店和城市使用前一份已导入报告。首次有可比记录且从未发现偏长时，本期偏长列为新增。前一期不可评估时标为无对照。门店数变动达到 10% 时提示复核。</dd>
-      <dt>直营城市</dt><dd>按直营城市名单匹配门店，仅对同时具备实际和承诺时间的门店按有效单量加权。</dd>
-    </dl>
+    <div class="dialog-header"><h2 id="methods-title">看板说明书</h2><button class="btn" data-close="methods-dialog" aria-label="关闭">×</button></div>
+    <div class="guide"><nav aria-label="说明书目录"><button type="button" aria-pressed="true">快速上手</button><button type="button" aria-pressed="false">履约周报</button><button type="button" aria-pressed="false">搜索与筛选</button><button type="button" aria-pressed="false">出餐优化</button><button type="button" aria-pressed="false">整改追踪</button><button type="button" aria-pressed="false">指标口径</button><button type="button" aria-pressed="false">导入与导出</button></nav><div class="guide-content"><section><h3>快速上手</h3><dl class="methods"><dt>选周期</dt><dd>右上角选择统计日期。两个页面共用一个周期，历史趋势随所选日期截止。</dd><dt>看异常</dt><dd>在履约周报查看本周摘要。点击紧急门店进入清单，或在本期诊断点城市，只看当地承诺偏长的门店。</dd><dt>跟进门店</dt><dd>点击店名查看历史。核对出餐与骑手交接后，按城市导出整改清单，下一期查看变化。</dd></dl></section><section hidden><h3>履约周报</h3><dl class="methods"><dt>本周摘要</dt><dd>用户 T 准时率与行业、平台上周对照。复制摘要会带上周期、单量、门店数、排查建议和数据提醒。</dd><dt>历史趋势</dt><dd>选择指标和近 4、8、12 期，按已有数据展示。点日期切换到对应报告。重叠期不可直接相加。</dd><dt>行业与同类品牌</dt><dd>核心指标表支持导出。雷达图看六项相对表现，具体差值以表格为准。竞品单量、门店数及净客单按平台口径脱敏。</dd><dt>本期诊断</dt><dd>左侧按偏长门店支付单量列出前三个直营城市。右侧对照平台上周，等餐时间增加、及时率或接起率下降时优先核查。</dd></dl></section><section hidden><h3>搜索与筛选</h3><dl class="methods"><dt>找一家店</dt><dd>输入城市、店名或编号，点候选项打开档案。方向键选择，回车确认，Esc 收起。直接回车查看全部匹配门店。</dd><dt>筛选与排序</dt><dd>全量门店可组合城市、提醒、排序和关键词。点表头切换升降序。浏览器会记住筛选，点重置筛选恢复全部。</dd><dt>单店档案</dt><dd>点店名查看各期实际、承诺、准时率和等餐时长。关闭后返回原列表。</dd></dl></section><section hidden><h3>出餐优化</h3><dl class="methods"><dt>建议值怎么算</dt><dd>实际出餐加 3 分钟。承诺减实际大于 4 分钟才标红。例如实际 5 分钟、承诺 10 分钟，建议 8 分钟，可缩短 2 分钟。</dd><dt>优先级</dt><dd>紧急需同时满足连续偏长至少两期、差值达到 6 分钟、单量在偏长门店前 25%（含并列）。其余持续或再次偏长列为重点，其他偏长列为关注。</dd><dt>如何复核</dt><dd>出餐及时率低于品牌或骑手等餐高于品牌时先查备餐、交接。接起率偏低时再核对运力。建议值需结合现场复核。</dd><dt>优化空间</dt><dd>仅计算偏长门店。按支付单量加权的可缩短时间衡量承诺设置空间，实际配送收益需另行观察。</dd></dl></section><section hidden><h3>整改追踪</h3><dl class="methods"><dt>持续、再次与新增</dt><dd>相邻两份报告都偏长为持续。前一期可评估且未偏长，历史曾偏长为再次，否则为新增。连续期数按已导入的相邻报告计算。</dd><dt>已改善与无对照</dt><dd>前一期偏长、本期差值回到 0 至 4 分钟为已改善。本期偏长但前一期无法评估为无对照。紧急与持续可能重合，请勿相加。</dd><dt>城市排名</dt><dd>按用户 T 准时率由高到低排名，正数表示较前一期上升。城市出餐时间按具备两项时间的门店有效单量加权。优化贡献按全量偏长门店可缩短分钟数与单量乘积计算占比。</dd></dl></section><section hidden><h3>指标口径</h3><dl class="methods"><dt>周报与历史比较</dt><dd>平台上周用于周报环比，前一份导入报告用于门店变动和城市排名。周期重叠、缺口、门店数变动达到 10% 时请先核对范围。</dd><dt>读懂差值</dt><dd>本期减对照值。pp 表示百分点，80% 到 82% 为增加 2 个百分点。等餐与取消率越低越好。破折号表示缺少可比数据。</dd><dt>订单与覆盖</dt><dd>日均支付单量按统计期自然日计算。涉及订单是偏长门店的全部支付单。缺少任一出餐时间的门店不计入可评估门店。</dd></dl></section><section hidden><h3>导入与导出</h3><dl class="methods"><dt>每周更新</dt><dd>每周一 10:00 计划从指定钉钉群核对上周附件。两份齐全且校验通过后更新固定网址。请以页面周期为准。</dd><dt>手动导入</dt><dd>选择同周期 Excel 明细与脱敏 HTML，校验周期、单量、门店数。同周期重导更新该期，保留其他周期。点击下载更新后看板保存本地副本，手动导入仅在本机生效。</dd><dt>下发清单</dt><dd>先筛选城市和提醒，再点整改清单 Excel。导出包含全部匹配页，支持填写整改状态、反馈备注。填写结果保存在表格中。CSV 用于导出指标明细。</dd><dt>外观与展示</dt><dd>左上角切换浅色、深色。点色圆设置主题色、背景和柔化程度。全屏适合投屏，按 Esc 退出。</dd></dl></section></div></div>
   </dialog>
   <aside popover id="appearance-dialog" class="appearance-dialog" aria-labelledby="appearance-title">
     <div class="dialog-header"><h2 id="appearance-title">主题色与背景</h2><button type="button" id="appearance-close" class="btn icon-btn" aria-label="关闭外观设置">×</button></div>
@@ -1692,11 +1741,18 @@ function initWeekly(initial, { onDirty, onSave, openOptimization }) {
       urgent ? '优先复核 '+n(urgent)+' 家紧急门店，出餐不稳定时先排查备餐与交接。' : '继续监测承诺与实际出餐差值。',
       ...issues
     ].join('\n');
-    w('summary').textContent = summary;
+    const focus = urgent ? '紧急' : 'over';
+    const action = urgent ? '优先复核 '+n(urgent)+' 家紧急门店' : '查看 '+n(risks.length)+' 家偏长门店';
+    w('summary').innerHTML = `
+      <div class="brief-main"><span>用户 T 准时率</span><strong>${percent(brand.user)}</strong></div>
+      <div class="brief-deltas"><span>较行业 ${coloredDifference('user',brand.user,industry.user)}</span>
+      <span>较上周 ${coloredDifference('user',brand.user,previous.user)}</span></div>
+      <div class="brief-follow">承诺偏长 <b>${n(risks.length)} 家</b> · 涉及 <b>${n(paid)} 单</b></div>
+      ${risks.length ? '<button class="text-button" data-list="'+focus+'">'+action+' →</button>' : ''}`;
     w('copy').textContent = '复制摘要';
     w('copy').onclick = async () => {
       try { await navigator.clipboard.writeText(summary); w('copy').textContent = '已复制'; }
-      catch { getSelection().selectAllChildren(w('summary')); w('copy').textContent = '已选中，请复制'; }
+      catch { window.prompt('复制以下周报摘要',summary); }
     };
     trend();
   }
@@ -1741,13 +1797,61 @@ function initWeekly(initial, { onDirty, onSave, openOptimization }) {
     switchPanel('store');
     w('store-heading').focus();
   }
-  w('search').onsubmit = event => {
+  const search = w('search'), input = w('global'), matches = w('matches');
+  const submit = search.querySelector('button');
+  function hideMatches() {
+    matches.hidden = true;
+    input.setAttribute('aria-expanded','false');
+  }
+  function suggest() {
+    const query = input.value.trim().toLowerCase();
+    submit.disabled = true;
+    if (!query || !analysis) return hideMatches();
+    const found = analysis.stores.filter(row =>
+      [row.city,row.name,row.id].join(' ').toLowerCase().includes(query));
+    submit.disabled = !found.length;
+    matches.hidden = false;
+    input.setAttribute('aria-expanded','true');
+    matches.innerHTML = found.length ? found.slice(0,5).map(row =>
+      `<button type="button" data-result="${html(row.id)}"><span>${html(row.name)}</span><small>${html(row.city)} · ${html(row.id)}</small></button>`
+    ).join('') + '<button class="text-button">查看全部 '+n(found.length)+' 家门店</button>'
+      : '<p role="status">没有匹配的门店，试试城市名或编号。</p>';
+  }
+  input.oninput = suggest;
+  input.onfocus = suggest;
+  matches.onclick = event => {
+    const option = event.target.closest('[data-result]');
+    if (!option) return;
+    hideMatches();
+    profile(option.dataset.result);
+  };
+  search.onkeydown = event => {
+    if (event.key === 'Escape') { event.preventDefault(); input.focus(); hideMatches(); return; }
+    if (matches.hidden || !['ArrowDown','ArrowUp'].includes(event.key)) return;
     event.preventDefault();
-    const query = w('global').value.trim();
+    const items = [input,...matches.querySelectorAll('button')];
+    const step = event.key === 'ArrowDown' ? 1 : -1;
+    items[(items.indexOf(event.target)+step+items.length)%items.length].focus();
+  };
+  document.addEventListener('pointerdown', e=>{ if (!search.contains(e.target)) hideMatches(); });
+  search.onfocusout = e=>{ if (!search.contains(e.relatedTarget)) hideMatches(); };
+  search.onsubmit = event => {
+    event.preventDefault();
+    const query = input.value.trim();
+    if (!query || submit.disabled) return;
+    hideMatches();
     openOptimization();
     openList('','all',query);
     w('query').focus();
   };
+  el('view-weekly').addEventListener('click',event=>{
+    const link = event.target.closest('[data-list]');
+    if (!link) return;
+    const {list,location} = link.dataset;
+    if (activeView !== 'weekly') openOptimization();
+    openList(location || '',list);
+    w('store-heading').scrollIntoView({block:'center'});
+  });
   w('fullscreen').onclick = async () => {
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
@@ -1897,18 +2001,25 @@ function initWeekly(initial, { onDirty, onSave, openOptimization }) {
       `<div><span>${label}</span><strong>${value}</strong><small>${note}</small>${i === 0 && overall.flagged
         ? '<button type="button" class="text-button" data-weekly-alert>查看待优化门店</button>' : ''}</div>`).join('');
     const biggest = [...cities].filter(city => city.stats?.flagged).sort(cityRisk).slice(0, 3);
-    const points = [];
-    if (biggest.length) points.push('直营城市优先排查 ' + biggest.map(city =>
-      `${city.name}（${n(city.stats.flagged)} 家，相关门店支付 ${n(city.stats.flagOrders)} 单）`).join('、') + '。');
-    if (brand.user != null && industry.user != null) points.push(`用户 T 准时率 ${percent(brand.user)}，较饮品行业 ${difference('user', brand.user, industry.user)}，较上周 ${difference('user', brand.user, prior.user)}。`);
-    if (brand.ready != null && brand.wait != null) points.push(`预计出餐及时率 ${percent(brand.ready)}，较上周 ${difference('ready', brand.ready, prior.ready)}。骑手等餐 ${scalar(brand.wait)} 秒，较上周 ${difference('wait', brand.wait, prior.wait)} 秒。`);
-    if (brand.pickup != null && industry.pickup != null) points.push(`骑手 5 分钟接起率 ${percent(brand.pickup)}，较行业 ${difference('pickup', brand.pickup, industry.pickup)}。`);
-    if (brand.paid != null && prior.paid > 0) points.push(`支付单量 ${n(brand.paid)}，较上周 ${signed((brand.paid / prior.paid - 1) * 100)}%。`);
-    w('findings').innerHTML = points.map(point => `<li>${html(point)}</li>`).join('');
-    w('report-findings').innerHTML = w('findings').innerHTML;
+    const locations = biggest.map(city =>
+      `<button class="city-link" data-list="over" data-location="${html(city.name)}"><b>${html(city.name)}</b><span>${n(city.stats.flagged)} 家偏长</span><strong>${n(city.stats.flagOrders)} 单</strong><span>›</span></button>`
+    ).join('') || '<p>本期暂无可列出的偏长城市。</p>';
+    w('findings').innerHTML = locations;
+    const signals = [
+      ['ready','出餐及时率',percent(brand.ready)],
+      ['wait','骑手等餐',scalar(brand.wait)+(brand.wait == null ? '' : ' 秒')],
+      ['pickup','5 分钟接起率',percent(brand.pickup)]
+    ];
+    const lines = signals.map(([key,label,value]) =>
+      `<div class="signal"><span>${label}</span><b>${value}</b><span>${coloredDifference(key,brand[key],prior[key])}${key==='wait' && brand.wait!=null && prior.wait!=null?' 秒':''}</span></div>`
+    ).join('');
+    w('report-findings').innerHTML = `<div><h3>优先排查城市</h3><small>按偏长门店支付单量排序 · 点击查看门店</small>${locations}</div>
+      <div><h3>出餐与骑手交接</h3><small>本期表现 · 较平台上周</small>${lines}</div>`;
+
   }
 
   function draw(view = activeView) {
+    hideMatches();
     activeView = view;
     const full = view === 'weekly-report';
     w('title').textContent = full ? '履约周报' : '出餐优化';
@@ -2105,6 +2216,17 @@ window.addEventListener('beforeunload', event => {
 showView('weekly-report');
 el('view-weekly').hidden = false;
 el('boot-status').hidden = true;
+
+const guidePages = document.querySelectorAll('.guide-content section');
+const guideButtons = document.querySelectorAll('.guide nav button');
+guideButtons.forEach((button,index) => {
+  button.onclick = () => {
+    guideButtons.forEach(item => item.setAttribute('aria-pressed',String(item === button)));
+    guidePages.forEach((page,i) => { page.hidden = i !== index; });
+    document.querySelector('.guide-content').scrollTop = 0;
+    button.scrollIntoView({block:'nearest',inline:'nearest'});
+  };
+});
 
   </script>
 </body>
