@@ -847,16 +847,23 @@ section[aria-label="周报核心数据"], #weekly-report > section:first-child {
 
 .data-line { gap: 6px 16px; }
 #weekly-scope-label { color: var(--ink); font-weight: 550; }
-.weekly-scroll .meaning-row td { position: static; white-space: normal; text-align: left; padding: 0; }
 #view-weekly .delta-up, #view-weekly .delta-down { display: inline; margin: 0; font-size: inherit; font-weight: 700; letter-spacing: normal; white-space: nowrap; }
 .delta-up { color: #bb303e; }
 .delta-down { color: #14704c; }
 :root[data-look="dark"] .delta-up { color: #ff919a; }
 :root[data-look="dark"] .delta-down { color: #75dba9; }
 .metric-help { color: var(--ink); background: transparent; border: 0; padding: 0; text-align: left; font-size: inherit; font-weight: 500; }
-.metric-help span { display: inline-grid; place-items: center; width: 15px; height: 15px; border: 1px solid var(--line); border-radius: 50%; font-size: 11px; color: var(--muted); }
 .metric-help:hover, .metric-help[aria-expanded=true] { color: var(--green); }
-#weekly-meaning { background: var(--field); font-size: 14px; line-height: 1.7; padding: 12px 14px; border-radius: 8px; margin: 0 0 12px; }
+.metric-help { text-decoration: underline dotted var(--muted); text-underline-offset: 4px; cursor: help; min-height: 25px; }
+#weekly-meaning { position: fixed; z-index: 40; width: min(300px, calc(100vw - 20px)); background: var(--card); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 6px 24px #19151320; padding: 12px 15px; border-radius: 10px; font-size: 14px; line-height: 1.7; }
+#weekly-profile { width: min(840px,100vw); }
+#weekly-profile-content td small { display: block; font-weight: 400; }
+#weekly-profile-content .history-note { font-size: 13px; margin-bottom: 12px; }
+#weekly-profile-content .weekly-scroll td, #weekly-profile-content .weekly-scroll th { padding-inline: 8px; font-size: 13px; }
+#weekly-profile-content .delta-up { color: #bb303e; }
+#weekly-profile-content .delta-down { color: #14704c; }
+:root[data-look="dark"] #weekly-profile-content .delta-up { color: #ff919a; }
+:root[data-look="dark"] #weekly-profile-content .delta-down { color: #75dba9; }
 </style>
 </head>
 <body>
@@ -1004,7 +1011,7 @@ section[aria-label="周报核心数据"], #weekly-report > section:first-child {
   </div>
   <dialog id="methods-dialog" class="panel-dialog" aria-labelledby="methods-title">
     <div class="dialog-header"><h2 id="methods-title">看板说明书</h2><button class="btn" data-close="methods-dialog" aria-label="关闭">×</button></div>
-    <div class="guide"><nav aria-label="说明书目录"><button type="button" aria-pressed="true">快速上手</button><button type="button" aria-pressed="false">履约周报</button><button type="button" aria-pressed="false">搜索与筛选</button><button type="button" aria-pressed="false">出餐优化</button><button type="button" aria-pressed="false">整改追踪</button><button type="button" aria-pressed="false">指标口径</button><button type="button" aria-pressed="false">导入与导出</button></nav><div class="guide-content"><section><h3>快速上手</h3><dl class="methods"><dt>选周期</dt><dd>右上角默认选择最近的完整自然周（周一至周日）。非自然周单独归档，不参与自然周趋势与整改追踪。两个页面共用一个周期，历史趋势随所选日期截止。</dd><dt>汇报模式</dt><dd>在履约周报点汇报模式，集中查看核心数据、摘要、趋势和诊断。点返回完整视图恢复明细。点击校验状态可查看单量、门店数和数据提醒。</dd><dt>看异常</dt><dd>在履约周报查看本周摘要。点击紧急门店进入清单，或在本期诊断点城市，只看当地承诺偏长的门店。</dd><dt>跟进门店</dt><dd>点击店名查看历史。核对出餐与骑手交接后，按城市导出整改清单，下一期查看变化。</dd></dl></section><section hidden><h3>履约周报</h3><dl class="methods"><dt>本周摘要</dt><dd>用户 T 准时率与行业、平台上周对照。复制摘要会带上周期、单量、门店数、排查建议和数据提醒。</dd><dt>历史趋势</dt><dd>选择指标和近 4、8、12 期，按已有数据展示。点日期切换到对应报告。重叠期不可直接相加。</dd><dt>行业与同类品牌</dt><dd>核心指标表支持导出。雷达图看六项相对表现，具体差值以表格为准。竞品单量、门店数及净客单按平台口径脱敏。</dd><dt>本期诊断</dt><dd>左侧按偏长门店支付单量列出前三个直营城市。右侧对照平台上周，等餐时间增加、及时率或接起率下降时优先核查。</dd></dl></section><section hidden><h3>搜索与筛选</h3><dl class="methods"><dt>找一家店</dt><dd>输入城市、店名或编号，点候选项打开档案。方向键选择，回车确认，Esc 收起。直接回车查看全部匹配门店。</dd><dt>筛选与排序</dt><dd>全量门店可组合城市、提醒、排序和关键词。点表头切换升降序。浏览器会记住筛选，点重置筛选恢复全部。</dd><dt>单店档案</dt><dd>点店名查看各期实际、承诺、准时率和等餐时长。关闭后返回原列表。</dd></dl></section><section hidden><h3>出餐优化</h3><dl class="methods"><dt>建议值怎么算</dt><dd>实际出餐加 3 分钟。承诺减实际大于 4 分钟才标红。例如实际 5 分钟、承诺 10 分钟，建议 8 分钟，可缩短 2 分钟。</dd><dt>优先级</dt><dd>紧急需同时满足连续偏长至少两期、差值达到 6 分钟、单量在偏长门店前 25%（含并列）。其余持续或再次偏长列为重点，其他偏长列为关注。</dd><dt>如何复核</dt><dd>出餐及时率低于品牌或骑手等餐高于品牌时先查备餐、交接。接起率偏低时再核对运力。建议值需结合现场复核。</dd><dt>优化空间</dt><dd>仅计算偏长门店。按支付单量加权的可缩短时间衡量承诺设置空间，实际配送收益需另行观察。</dd></dl></section><section hidden><h3>整改追踪</h3><dl class="methods"><dt>持续、再次与新增</dt><dd>相邻两份报告都偏长为持续。前一期可评估且未偏长，历史曾偏长为再次，否则为新增。连续期数按已导入的相邻报告计算。</dd><dt>已改善与无对照</dt><dd>前一期偏长、本期差值回到 0 至 4 分钟为已改善。本期偏长但前一期无法评估为无对照。紧急与持续可能重合，请勿相加。</dd><dt>城市排名</dt><dd>按用户 T 准时率由高到低排名，正数表示较前一期上升。城市出餐时间按具备两项时间的门店有效单量加权。优化贡献按全量偏长门店可缩短分钟数与单量乘积计算占比。</dd></dl></section><section hidden><h3>指标口径</h3><dl class="methods"><dt>周报与历史比较</dt><dd>平台上周用于周报环比，门店变动和城市排名对照相邻自然周。周期重叠、缺口、门店数变动达到 10% 时请先核对范围。</dd><dt>读懂差值</dt><dd>本期减对照值。涨幅加粗标红，降幅加粗标绿，持平保持中性。点击核心指标表中的字段可查释义。pp 表示百分点，80% 到 82% 为增加 2 个百分点。等餐与取消率越低越好。破折号表示缺少可比数据。</dd><dt>订单与覆盖</dt><dd>日均支付单量按统计期自然日计算。涉及订单是偏长门店的全部支付单。缺少任一出餐时间的门店不计入可评估门店。</dd></dl></section><section hidden><h3>导入与导出</h3><dl class="methods"><dt>每周更新</dt><dd>每周一 10:00 计划从指定钉钉群核对上周附件。两份齐全且校验通过后更新固定网址。请以页面周期为准。</dd><dt>手动导入</dt><dd>选择同周期 Excel 明细与脱敏 HTML，校验周期、单量、门店数。同周期重导更新该期，保留其他周期。点击下载更新后看板保存本地副本，手动导入仅在本机生效。</dd><dt>下发清单</dt><dd>先筛选城市和提醒，再点整改清单 Excel。导出包含全部匹配页，支持填写整改状态、反馈备注。填写结果保存在表格中。CSV 用于导出指标明细。</dd><dt>外观与展示</dt><dd>左上角切换浅色、深色。点色圆设置主题色、背景和柔化程度。全屏适合投屏，按 Esc 退出。</dd></dl></section></div></div>
+    <div class="guide"><nav aria-label="说明书目录"><button type="button" aria-pressed="true">快速上手</button><button type="button" aria-pressed="false">履约周报</button><button type="button" aria-pressed="false">搜索与筛选</button><button type="button" aria-pressed="false">出餐优化</button><button type="button" aria-pressed="false">整改追踪</button><button type="button" aria-pressed="false">指标口径</button><button type="button" aria-pressed="false">导入与导出</button></nav><div class="guide-content"><section><h3>快速上手</h3><dl class="methods"><dt>选周期</dt><dd>右上角默认选择最近的完整自然周（周一至周日）。门店档案保留归档记录。仅有一个自然周时可与历史归档对照，非自然周不计入连续整改判断。两个页面共用一个周期，历史趋势随所选日期截止。</dd><dt>汇报模式</dt><dd>在履约周报点汇报模式，集中查看核心数据、摘要、趋势和诊断。点返回完整视图恢复明细。点击校验状态可查看单量、门店数和数据提醒。</dd><dt>看异常</dt><dd>在履约周报查看本周摘要。点击紧急门店进入清单，或在本期诊断点城市，只看当地承诺偏长的门店。</dd><dt>跟进门店</dt><dd>点击店名查看历史。核对出餐与骑手交接后，按城市导出整改清单，下一期查看变化。</dd></dl></section><section hidden><h3>履约周报</h3><dl class="methods"><dt>本周摘要</dt><dd>用户 T 准时率与行业、平台上周对照。复制摘要会带上周期、单量、门店数、排查建议和数据提醒。</dd><dt>历史趋势</dt><dd>选择指标和近 4、8、12 期，按已有数据展示。点日期切换到对应报告。重叠期不可直接相加。</dd><dt>行业与同类品牌</dt><dd>核心指标表支持导出。雷达图看六项相对表现，具体差值以表格为准。竞品单量、门店数及净客单按平台口径脱敏。</dd><dt>本期诊断</dt><dd>左侧按偏长门店支付单量列出前三个直营城市。右侧对照平台上周，等餐时间增加、及时率或接起率下降时优先核查。</dd></dl></section><section hidden><h3>搜索与筛选</h3><dl class="methods"><dt>找一家店</dt><dd>输入城市、店名或编号，点候选项打开档案。方向键选择，回车确认，Esc 收起。直接回车查看全部匹配门店。</dd><dt>筛选与排序</dt><dd>全量门店可组合城市、提醒、排序和关键词。点表头切换升降序。浏览器会记住筛选，点重置筛选恢复全部。</dd><dt>单店档案</dt><dd>点店名查看各期实际、承诺、准时率和等餐时长。关闭后返回原列表。</dd></dl></section><section hidden><h3>出餐优化</h3><dl class="methods"><dt>建议值怎么算</dt><dd>实际出餐加 3 分钟。承诺减实际大于 4 分钟才标红。例如实际 5 分钟、承诺 10 分钟，建议 8 分钟，可缩短 2 分钟。</dd><dt>优先级</dt><dd>紧急需同时满足连续偏长至少两期、差值达到 6 分钟、单量在偏长门店前 25%（含并列）。其余持续或再次偏长列为重点，其他偏长列为关注。</dd><dt>如何复核</dt><dd>出餐及时率低于品牌或骑手等餐高于品牌时先查备餐、交接。接起率偏低时再核对运力。建议值需结合现场复核。</dd><dt>优化空间</dt><dd>仅计算偏长门店。按支付单量加权的可缩短时间衡量承诺设置空间，实际配送收益需另行观察。</dd></dl></section><section hidden><h3>整改追踪</h3><dl class="methods"><dt>持续、再次与新增</dt><dd>相邻两份报告都偏长为持续。前一期可评估且未偏长，历史曾偏长为再次，否则为新增。连续期数按已导入的相邻报告计算。</dd><dt>已改善与无对照</dt><dd>前一期偏长、本期差值回到 0 至 4 分钟为已改善。本期偏长但前一期无法评估为无对照。紧急与持续可能重合，请勿相加。</dd><dt>城市排名</dt><dd>按用户 T 准时率由高到低排名，正数表示较前一期上升。城市出餐时间按具备两项时间的门店有效单量加权。优化贡献按全量偏长门店可缩短分钟数与单量乘积计算占比。</dd></dl></section><section hidden><h3>指标口径</h3><dl class="methods"><dt>周报与历史比较</dt><dd>平台上周用于周报环比，门店变动和城市排名对照相邻自然周。周期重叠、缺口、门店数变动达到 10% 时请先核对范围。</dd><dt>读懂差值</dt><dd>本期减对照值。涨幅加粗标红，降幅加粗标绿，持平保持中性。点击核心指标表中的字段可查释义。pp 表示百分点，80% 到 82% 为增加 2 个百分点。等餐与取消率越低越好。破折号表示缺少可比数据。</dd><dt>订单与覆盖</dt><dd>日均支付单量按统计期自然日计算。涉及订单是偏长门店的全部支付单。缺少任一出餐时间的门店不计入可评估门店。</dd></dl></section><section hidden><h3>导入与导出</h3><dl class="methods"><dt>每周更新</dt><dd>每周一 10:00 计划从指定钉钉群核对上周附件。两份齐全且校验通过后更新固定网址。请以页面周期为准。</dd><dt>手动导入</dt><dd>选择同周期 Excel 明细与脱敏 HTML，校验周期、单量、门店数。同周期重导更新该期，保留其他周期。点击下载更新后看板保存本地副本，手动导入仅在本机生效。</dd><dt>下发清单</dt><dd>先筛选城市和提醒，再点整改清单 Excel。导出包含全部匹配页，支持填写整改状态、反馈备注。填写结果保存在表格中。CSV 用于导出指标明细。</dd><dt>外观与展示</dt><dd>左上角切换浅色、深色。点色圆设置主题色、背景和柔化程度。全屏适合投屏，按 Esc 退出。</dd></dl></section></div></div>
   </dialog>
   <aside popover id="appearance-dialog" class="appearance-dialog" aria-labelledby="appearance-title">
     <div class="dialog-header"><h2 id="appearance-title">主题色与背景</h2><button type="button" id="appearance-close" class="btn icon-btn" aria-label="关闭外观设置">×</button></div>
@@ -1785,12 +1792,16 @@ function initWeekly(initial, { onDirty, onSave, openOptimization }) {
     });
   }
   function trend() {
-    const rows = historyFor(snapshot).slice(0,depth).reverse();
+    const weeks = historyFor(snapshot);
+    const archive = weeks.length === 1 && isWeek(snapshot)
+      ? snapshots.find(item => !isWeek(item) && item.to < snapshot.to) : null;
+    const rows = archive ? [archive,snapshot] : weeks.slice(0,depth).reverse();
     const numbers = rows.map(s => s.report.brand[trendKey]);
     const values = numbers.filter(Number.isFinite);
     const chart = w('trend');
     const compact = rows.length < 3;
     w('trend-title').textContent = compact ? (rows.length === 2 ? '两期对照' : '本期数据') : '历史趋势';
+    if (archive) w('trend-title').textContent = '历史对照';
     const depthControl = w('depth-trigger') || w('depth');
     depthControl.hidden = historyFor(snapshot).length <= 4;
     chart.classList.toggle('period-pair',compact);
@@ -1817,7 +1828,8 @@ function initWeekly(initial, { onDirty, onSave, openOptimization }) {
     }
     const delta = coloredDifference(trendKey,numbers.at(-1),numbers.at(-2));
     const change = delta === '—' ? '暂无可比数据' : '较前一期 '+delta+(trendKey==='wait'?' 秒':'');
-    w('trend-note').innerHTML = rows.length > 1 ? change + ' · 点击日期查看当期'
+    w('trend-note').innerHTML = archive ? '较归档期 '+delta+(trendKey==='wait' && delta !== '—'?' 秒':'')+' · '+archiveNote(archive)
+      : rows.length > 1 ? change + ' · 点击日期查看当期'
       : isWeek(snapshot) ? '仅有一个自然周，待下一周更新后对比。' : '历史归档，未纳入自然周对比。';
   }
 
@@ -1884,16 +1896,42 @@ function initWeekly(initial, { onDirty, onSave, openOptimization }) {
     };
     trend();
   }
+  function archiveNote(previous) {
+    const days = (Date.parse(previous.to)-Date.parse(snapshot.from))/86400000 + 1;
+    return days > 0 ? '两期重叠 '+days+' 天，仅供参考' : '非自然周，仅供参考';
+  }
   function profile(id) {
     const row = analysis.stores.find(r => String(r.id) === id);
     if (!row) return;
     w('profile-title').textContent = row.name;
-    const history = historyFor(snapshot).map(s=>{
-      const item=s.stores.find(r=>r.id===row.id);
-      const t=item && weeklyModel.timing(item);
-      return [period(s),scalar(item?.actual),scalar(item?.promise),flag(gapText(t?.gap),t?.flagged),percent(item?.ready),percent(item?.user),scalar(item?.wait)];
+    const reports = snapshots.filter(item => item.to <= snapshot.to);
+    const records = reports.map(report => {
+      const item = report.stores.find(store => store.id === row.id);
+      return {report,item,timing:item && weeklyModel.timing(item)};
     });
-    w('profile-content').innerHTML = '<p>'+html(row.city)+' · '+html(id)+' · '+row.change+'</p><h3>'+row.action+'</h3><p>'+row.signals+'（对照本期品牌均值）</p><p>建议承诺 '+scalar(row.suggested)+' 分钟 · 连续偏长 '+row.streak+' 期</p><h3>'+(isWeek(snapshot)?'自然周表现 · 周一至周日':'历史归档 · 非自然周')+'</h3>'+tabulate(['周期','实际 / 分','承诺 / 分','差值','出餐及时率','用户 T','等餐 / 秒'],history,'weekly-bench');
+    const history = records.map(({report,item,timing}) => [
+      period(report)+'<small>'+(isWeek(report)?'自然周':'归档 · 非自然周')+'</small>',
+      scalar(item?.actual),scalar(item?.promise),flag(gapText(timing?.gap),timing?.flagged),
+      percent(item?.ready),percent(item?.user),scalar(item?.wait)
+    ]);
+    const previous = records.find(record => record.report.to < snapshot.to && record.item);
+    let comparison = '';
+    if (previous) {
+
+      const caption = isWeek(previous.report) && isWeek(snapshot) ? '较上次自然周记录' : '较上次记录';
+      const changes = [caption,coloredDifference('actual',row.actual,previous.item.actual),
+        coloredDifference('promise',row.promise,previous.item.promise),coloredDifference('gap',row.gap,previous.timing.gap),
+        coloredDifference('ready',row.ready,previous.item.ready),coloredDifference('user',row.user,previous.item.user),coloredDifference('wait',row.wait,previous.item.wait)];
+      history.splice(1,0,changes);
+      comparison = '<p class="history-note">对照 '+period(previous.report)+' · '+
+        (isWeek(previous.report) && isWeek(snapshot) ? '比率差值以百分点表示' : archiveNote(previous.report)+'，不计入连续偏长')+'</p>';
+    }
+    const status = row.change === '无对照' ? '暂无相邻自然周对照' : row.change;
+    w('profile-content').innerHTML = `<p>${html(row.city)} · ${html(id)} · ${status}</p>
+      <h3>${row.action}</h3><p>${row.signals}（对照本期品牌均值）</p>
+      <p>建议承诺 ${scalar(row.suggested)} 分钟 · 连续偏长 ${row.streak} 期</p>
+      <h3>历史对比</h3>${comparison}`+
+      tabulate(['周期','实际 / 分','承诺 / 分','差值 / 分','出餐及时率','用户 T 准时率','等餐 / 秒'],history,'weekly-bench');
     w('profile').showModal();
   }
   w('trend').onclick = event => {
@@ -2087,36 +2125,46 @@ function initWeekly(initial, { onDirty, onSave, openOptimization }) {
       <div class="peer-chart">${peers.map(row => `<div class="peer-row${row.name === '茉莉奶白' ? ' own-peer' : ''}"><span>${html(row.name)}</span>${bar(row.t8,'T8 准时率','peer-t8')}${bar(row.pickup,'5 分钟接起率','peer-pickup')}</div>`).join('')}</div>`;
   }
 
+  const meaning = w('meaning');
+  let activeMetric;
+  function closeMeaning() {
+    activeMetric?.setAttribute('aria-expanded','false');
+    activeMetric = null;
+    meaning.hidden = true;
+  }
   w('bench-table').onclick = event => {
     const button = event.target.closest('[data-meaning]');
     if (!button) return;
-    const key = button.dataset.meaning;
-    const show = button.getAttribute('aria-expanded') !== 'true';
-    for (const item of w('bench-table').querySelectorAll('[data-meaning]')) {
-      item.setAttribute('aria-expanded',String(item === button && show));
-    }
-    const note = w('meaning');
-    const table = w('bench-table');
-    table.before(note);
-    table.querySelector('.meaning-row')?.remove();
-    note.hidden = !show;
-    if (show) {
-      const row = document.createElement('tr');
-      row.className = 'meaning-row';
-      const cell = row.insertCell();
-      cell.colSpan = 5;
-      cell.append(note);
-      button.closest('tr').after(row);
-    }
-    w('meaning').textContent = labelByMetric.get(key)+'　'+definitions[key];
-    if (show) w('meaning').scrollIntoView({block:'nearest'});
+    const repeat = button === activeMetric;
+    closeMeaning();
+    if (repeat) return;
+    activeMetric = button;
+    button.setAttribute('aria-expanded','true');
+    meaning.textContent = definitions[button.dataset.meaning];
+    meaning.hidden = false;
+    const rect = button.getBoundingClientRect();
+    meaning.dataset.anchor = rect.top;
+    meaning.style.left = Math.max(10,Math.min(rect.left,innerWidth-meaning.offsetWidth-10))+'px';
+    const below = rect.bottom+8;
+    meaning.style.top = (below+meaning.offsetHeight < innerHeight-8 ? below : Math.max(8,rect.top-meaning.offsetHeight-8))+'px';
   };
+  document.addEventListener('pointerdown',event=>{
+    if (!event.target.closest('[data-meaning],#weekly-meaning')) closeMeaning();
+  });
+  document.addEventListener('keydown',event=>{
+    if (event.key === 'Escape' || event.key === 'Tab') closeMeaning();
+  });
+  window.addEventListener('scroll',() => {
+    if (!activeMetric) return;
+    const rect = activeMetric.getBoundingClientRect();
+    if (Math.abs(rect.top - Number(meaning.dataset.anchor)) > 2) closeMeaning();
+  },true);
+  window.addEventListener('resize',closeMeaning);
   function drawBenchmarks() {
-    w('bench-table').before(w('meaning'));
-    w('meaning').hidden = true;
+    closeMeaning();
     const { brand, prior, industry, peers } = snapshot.report;
     w('bench-table').innerHTML = tabulate(['指标', '茉莉奶白', '饮品行业', '较行业', '较上周'],
-      benchmarkMetrics.map(key => [`<button class="metric-help" data-meaning="${key}" aria-expanded="false" aria-controls="weekly-meaning">${html(labelByMetric.get(key))} <span aria-hidden="true">?</span></button>`, `<strong>${metricText(key, brand[key])}</strong>`,
+      benchmarkMetrics.map(key => [`<button class="metric-help" data-meaning="${key}" aria-expanded="false" aria-controls="weekly-meaning">${html(labelByMetric.get(key))}</button>`, `<strong>${metricText(key, brand[key])}</strong>`,
         key === 'ticket' ? '已脱敏' : metricText(key, industry[key]), coloredDifference(key, brand[key], industry[key]),
         coloredDifference(key, brand[key], prior[key])]), 'weekly-bench');
     const keys = ['paid','count','t8','pickup','closed','cancel','merchant','ticket'];
