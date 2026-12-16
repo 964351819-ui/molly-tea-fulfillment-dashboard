@@ -533,7 +533,7 @@ th, td, .watch-rows li { border-color: var(--line); }
 .weekly-kpis .text-button { min-height: 25px; margin-top: 3px; padding: 0; }
 .weekly-findings { padding-left: 1.4em; margin: 11px 0 0; font-size: 14px; }
 .weekly-findings li + li { margin-top: 4px; }
-.weekly-filters { display: grid; grid-template-columns: .9fr .9fr 1.15fr 1.2fr; gap: 8px; margin: 10px 0; }
+.weekly-filters { display: grid; grid-template-columns: .85fr .9fr .9fr 1.15fr 1.2fr; gap: 8px; margin: 10px 0; }
 .weekly-scroll { overflow: auto; max-height: min(480px, 65vh); border: 1px solid var(--line); border-radius: 6px; }
 .weekly-scroll table { min-width: 920px; }
 .weekly-scroll .weekly-bench { min-width: 640px; }
@@ -926,11 +926,13 @@ section[aria-label="周报核心数据"], #weekly-report > section:first-child {
     <div class="weekly-detail surface">
     <div class="weekly-detail-bar">
       <div class="segment-control" role="group" aria-label="周报明细视图">
-        <button type="button" data-weekly-panel="city" aria-pressed="true">直营城市</button>
+        <button type="button" data-weekly-panel="company" aria-pressed="true">子公司</button>
+        <button type="button" data-weekly-panel="city" aria-pressed="false">直营城市</button>
         <button type="button" data-weekly-panel="store" aria-pressed="false">全量门店</button>
       </div>
     </div>
-    <section id="weekly-city-panel" class="weekly-part" aria-labelledby="weekly-city-heading">
+    <section id="weekly-company-panel" class="weekly-part"></section>
+    <section hidden id="weekly-city-panel" class="weekly-part" aria-labelledby="weekly-city-heading">
       <div class="section-head"><div><h2 id="weekly-city-heading">直营城市明细</h2><p>按用户 T 准时率排名，升降对照前一期。贡献指本城市占全量可缩短承诺分钟数的比例。点击城市查看门店。</p></div>
         <button type="button" class="btn btn-quiet" id="weekly-city-export">导出城市</button>
       </div>
@@ -941,6 +943,7 @@ section[aria-label="周报核心数据"], #weekly-report > section:first-child {
         <div class="weekly-actions"><button type="button" class="text-button" id="weekly-clear-city">重置筛选</button><button class="btn btn-primary" id="weekly-excel">整改清单 Excel</button><button type="button" class="btn btn-quiet" id="weekly-store-export">导出 CSV</button></div>
       </div>
       <div class="weekly-filters">
+        <div class="field"><label for="weekly-company">子公司</label><select id="weekly-company"></select></div>
         <div class="field"><label for="weekly-city">城市</label><select id="weekly-city"></select></div>
         <div class="field"><label for="weekly-risk">提醒</label><select id="weekly-risk"><option value="all">全部门店</option><option value="over">承诺偏长</option><option>紧急</option><option>重点</option><option>关注</option><option>持续偏长</option><option>新增偏长</option><option>再次偏长</option><option>已改善</option><option>无对照</option><option value="short">承诺低于实际</option><option value="missing">缺出餐 T</option></select></div>
         <div class="field"><label for="weekly-sort">排序</label><select id="weekly-sort"><option value="volume">优先级与支付单量</option><option value="gap">按承诺差值</option><option value="user">按用户 T 准时率（低到高）</option><option value="wait">按骑手等餐时长</option></select></div>
@@ -964,6 +967,7 @@ section[aria-label="周报核心数据"], #weekly-report > section:first-child {
           <select id="weekly-depth" aria-label="展示周期数"><option value="4">近 4 期</option><option value="8">近 8 期</option><option value="12">近 12 期</option></select></div></div>
           <div id="weekly-trend"></div><p id="weekly-trend-note" class="comparison-caption"></p></div>
       </section>
+    <section class="surface weekly-part" id="weekly-report-company"></section>
     <div class="weekly-report-grid">
       <section class="surface weekly-part" aria-labelledby="weekly-benchmark-heading">
         <div class="section-head"><div><h2 id="weekly-benchmark-heading">核心指标对照</h2><p>点击指标名查看释义 · 红涨绿降 · pp 为百分点</p></div><button class="btn btn-quiet" type="button" id="weekly-bench-export">导出对照表</button></div>
@@ -1415,7 +1419,7 @@ const weeklyModel = (() => {
       const reconciled = rows.length === city.count && sum(rows, 'paid') === city.paid;
       return { ...city, reconciled, stats: reconciled ? summarize(rows) : null };
     });
-    return { stores, cities, overall: summarize(stores) };
+    return { stores, cities, summarize, overall: summarize(stores) };
   }
 
   return { normalize, analyze, timing, fields, rates };
@@ -1520,6 +1524,55 @@ async function readWeeklyWorkbook(file) {
   }
   const [notes, cities, stores] = await Promise.all([rows('说明'), rows('直营城市明细'), rows('全量门店明细')]);
   return { notes, cities, stores };
+}
+
+const provinceCompanies = {"上海":"上海","广东":"广东","广西":"广东","海南":"广东","四川":"四川","贵州":"四川","西藏":"四川","江苏":"江苏","安徽":"江苏","浙江":"浙江","河南":"河南","山西":"河南","山东":"山东","湖北":"鄂渝","重庆":"鄂渝","福建":"福建","江西":"福建","辽宁":"东北","黑龙江":"东北","吉林":"东北","陕西":"陕西","新疆":"陕西","甘肃":"陕西","青海":"陕西","宁夏":"陕西","河北":"北京","内蒙古":"北京","北京":"北京","天津":"北京","云南":"四川"};
+const provinceCities = {
+上海:'上海',北京:'北京',重庆:'重庆',天津:'天津',
+广东:'广州 深圳 佛山 珠海 东莞 中山 江门 肇庆 汕头 汕尾 潮州 揭阳 惠州 梅州 河源 湛江 茂名 阳江 清远 云浮 韶关',
+广西:'南宁 北海 桂林 柳州 防城港 钦州 贵港 玉林 百色 河池 贺州 梧州 崇左 来宾',
+海南:'海口 三亚 儋州 琼海 临高 澄迈 陵水黎族自治县 万宁 文昌 东方 五指山 定安 屯昌',
+四川:'成都 德阳 绵阳 自贡 遂宁 内江 资阳 乐山 眉山 宜宾 泸州 雅安 巴中 达州 南充 广元 广安 攀枝花 阿坝藏族羌族自治州 甘孜藏族自治州 凉山彝族自治州',
+贵州:'贵阳 遵义 六盘水 安顺 毕节 铜仁 黔东南苗族侗族自治州 黔西南布依族苗族自治州 黔南布依族苗族自治州',
+西藏:'拉萨 日喀则 山南 昌都 林芝 那曲 阿里地区',
+江苏:'南京 苏州 无锡 常州 徐州 南通 泰州 镇江 扬州 连云港 淮安 宿迁 盐城',
+安徽:'合肥 六安 芜湖 马鞍山 阜阳 宿州 淮南 淮北 蚌埠 池州 黄山 铜陵 宣城 亳州 滁州 安庆',
+浙江:'杭州 宁波 温州 嘉兴 湖州 金华 绍兴 舟山 衢州 丽水 台州',
+河南:'郑州 洛阳 开封 周口 濮阳 南阳 新乡 许昌 信阳 三门峡 平顶山 济源 安阳 鹤壁 驻马店 焦作 漯河 商丘',
+山西:'太原 大同 忻州 朔州 阳泉 吕梁 晋中 运城 临汾 长治 晋城',
+山东:'济南 青岛 烟台 威海 日照 潍坊 淄博 滨州 临沂 东营 菏泽 济宁 聊城 德州 枣庄 泰安',
+湖北:'武汉 黄石 黄冈 宜昌 襄阳 孝感 随州 十堰 荆州 荆门 仙桃 潜江 天门 鄂州 咸宁 恩施土家族苗族自治州 神农架林区',
+福建:'福州 泉州 厦门 漳州 宁德 龙岩 三明 南平 莆田',
+江西:'南昌 赣州 九江 上饶 吉安 鹰潭 抚州 景德镇 宜春 新余 萍乡',
+辽宁:'沈阳 大连 盘锦 辽阳 本溪 营口 鞍山 抚顺 锦州 阜新 铁岭 朝阳 葫芦岛 丹东',
+黑龙江:'哈尔滨 齐齐哈尔 牡丹江 七台河 鹤岗 双鸭山 大庆 佳木斯 伊春 鸡西 绥化 黑河 大兴安岭地区',
+吉林:'长春 吉林 四平 通化 白山 辽源 松原 白城 延边 延边朝鲜族自治州',
+陕西:'西安 汉中 渭南 咸阳 铜川 榆林 安康 宝鸡 延安 商洛',
+新疆:'乌鲁木齐 克拉玛依 吐鲁番 哈密 喀什地区 和田地区 阿克苏地区 阿勒泰地区 塔城地区 石河子 阿拉尔 图木舒克 北屯 博尔塔拉蒙古自治州 伊犁哈萨克自治州 巴音郭楞蒙古自治州 昌吉回族自治州 克孜勒苏柯尔克孜自治州 五家渠',
+甘肃:'兰州 庆阳 天水 张掖 酒泉 金昌 定西 白银 临夏回族自治州 平凉 陇南 武威 嘉峪关 甘南藏族自治州',
+青海:'西宁 海西蒙古族藏族自治州 海东',
+宁夏:'银川 吴忠 中卫 固原 石嘴山',
+河北:'石家庄 秦皇岛 承德 邢台 邯郸 唐山 廊坊 沧州 张家口 保定 衡水',
+内蒙古:'呼和浩特 包头 通辽 赤峰 乌海 鄂尔多斯 呼伦贝尔 巴彦淖尔 乌兰察布 锡林郭勒 锡林郭勒盟 阿拉善盟 兴安盟',
+云南:'昆明 玉溪 丽江 曲靖 昭通 普洱 保山 临沧 大理白族自治州 西双版纳傣族自治州'
+};
+const cityProvince = new Map(Object.entries(provinceCities).flatMap(([p,c])=>c.split(' ').map(city=>[city,p])));
+function groupCompanies(analysis) {
+  const groups = new Map();
+  const lookup = city=>provinceCompanies[cityProvince.get((city||'').trim().replace(/市$/,''))] || '待匹配';
+  for(const city of analysis.cities) city.company=lookup(city.name);
+  for(const row of analysis.stores){
+    row.company=lookup(row.city);
+    if(!groups.has(row.company)) groups.set(row.company,[]);
+    groups.get(row.company).push(row);
+  }
+  return Array.from(groups,([name,rows])=>{
+    const avg = key=>{
+      const sample=rows.filter(r=>r.valid>0 && Number.isFinite(r[key]));
+      return sample.length ? sample.reduce((s,r)=>s+r.valid*r[key],0)/sample.reduce((s,r)=>s+r.valid,0) : null;
+    };
+    return {name,count:rows.length,paid:rows.reduce((s,r)=>s+r.paid,0),user:avg('user'),ready:avg('ready'),t8:avg('t8'),...analysis.summarize(rows)};
+  }).sort((a,b)=>b.paid-a.paid);
 }
 
 function reviewPeriod(history, current, analysis) {
@@ -1639,15 +1692,15 @@ function exportPlan(rows,snapshot,city) {
   const mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.';
   const links = entries => '<Relationships xmlns="'+ns+'package/2006/relationships">'+entries.map(([type,target],i)=>
     '<Relationship Id="r'+i+'" Type="'+rel+'/'+type+'" Target="'+target+'"/>').join('')+'</Relationships>';
-  const header = ['城市','门店编号','门店名称','优先级','变动','连续偏长期数','支付单量','实际（分）','承诺（分）','建议（分）','可缩短（分）','建议动作','排查线索','整改状态','反馈备注','统计周期'];
-  const values = rows.map(r=>[r.city,String(r.id),r.name,r.level,r.change,r.streak,r.paid,r.actual,r.promise,r.suggested,
+  const header = ['子公司','城市','门店编号','门店名称','优先级','变动','连续偏长期数','支付单量','实际（分）','承诺（分）','建议（分）','可缩短（分）','建议动作','排查线索','整改状态','反馈备注','统计周期'];
+  const values = rows.map(r=>[r.company,r.city,String(r.id),r.name,r.level,r.change,r.streak,r.paid,r.actual,r.promise,r.suggested,
     r.gap == null ? null : r.space,r.action,r.signals,'','',snapshot.from+' 至 '+snapshot.to]);
   const grid = [header,...values].map((row,i)=>'<row r="'+(i+1)+'">'+row.map((v,j)=>{
     const ref = String.fromCharCode(65+j)+(i+1);
-    if (typeof v === 'number') return '<c r="'+ref+'" s="'+(j>=7&&j<=10?2:0)+'"><v>'+v+'</v></c>';
+    if (typeof v === 'number') return '<c r="'+ref+'" s="'+(j>=8&&j<=11?2:0)+'"><v>'+v+'</v></c>';
     return '<c r="'+ref+'" s="'+(i?0:1)+'" t="inlineStr"><is><t>'+html(v??'')+'</t></is></c>';
   }).join('')+'</row>').join('');
-  const columns = [18,24,48,12,16,18,14,15,15,15,17,25,60,18,40,30].map((width,i)=>
+  const columns = [14,18,24,48,12,16,18,14,15,15,15,17,25,60,18,40,30].map((width,i)=>
     '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+width+'" customWidth="1"/>').join('');
   const parts = {
     '[Content_Types].xml': `<Types xmlns="${ns}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/xl/workbook.xml" ContentType="${mime}sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${mime}worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${mime}styles+xml"/></Types>`,
@@ -1655,14 +1708,14 @@ function exportPlan(rows,snapshot,city) {
     'xl/_rels/workbook.xml.rels': links([['worksheet','worksheets/sheet1.xml'],['styles','styles.xml']]),
     'xl/workbook.xml': `<workbook xmlns="${sheet}" xmlns:r="${rel}"><sheets><sheet name="整改清单" sheetId="1" r:id="r0"/></sheets></workbook>`,
     'xl/styles.xml': `<styleSheet xmlns="${sheet}"><fonts count="2"><font><sz val="10"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="10"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF56483D"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf xfId="0"/><xf xfId="0" fontId="1" fillId="2" applyFill="1" applyFont="1"/><xf xfId="0" numFmtId="2" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
-    'xl/worksheets/sheet1.xml': `<worksheet xmlns="${sheet}"><sheetViews><sheetView workbookViewId="0"><pane xSplit="3" ySplit="1" topLeftCell="D2" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><cols>${columns}</cols><sheetData>${grid}</sheetData><autoFilter ref="A1:P${values.length+1}"/></worksheet>`
+    'xl/worksheets/sheet1.xml': `<worksheet xmlns="${sheet}"><sheetViews><sheetView workbookViewId="0"><pane xSplit="4" ySplit="1" topLeftCell="E2" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><cols>${columns}</cols><sheetData>${grid}</sheetData><autoFilter ref="A1:Q${values.length+1}"/></worksheet>`
   };
   downloadFile(workbookZip(parts),'整改清单_'+(city||'筛选门店')+'_'+snapshot.to+'.xlsx');
 }
 
 function initWeekly(initial, { onDirty, onSave, openOptimization }) {
   let snapshots = initial, snapshot, analysis, cityPage = 0, storePage = 0, storeRows = [];
-  let activePanel = 'city';
+  let activePanel = 'company';
   let activeView = 'weekly-report';
   let busy = false;
   const w = id => el('weekly-' + id);
@@ -1741,7 +1794,7 @@ function initWeekly(initial, { onDirty, onSave, openOptimization }) {
   let review, trendKey = 'user', depth = 4;
   const sorting = {city: null,store: null};
   const changeLabels = ['持续偏长','新增偏长','再次偏长','已改善','无对照'];
-  const scopeKeys = ['city','risk','sort','query'];
+  const scopeKeys = ['city','risk','sort','query','company'];
   const memoryKey = 'molly-fulfillment-filters-v2';
   let restored = false;
   function remember() {
@@ -1951,13 +2004,14 @@ function initWeekly(initial, { onDirty, onSave, openOptimization }) {
     const button = e.target.closest('[data-change]');
     if (button) openList('',button.dataset.change);
   };
-  function openList(city,risk,query='') {
+  function openList(city,risk,query='',company='') {
+    w('company').value=company;
     sorting.store = null;
     w('city').value = city;
     w('query').value = query;
     w('risk').value = risk;
     w('sort').selectedIndex = 0;
-    for (const key of ['city','risk','sort']) syncDashboardSelect(w(key));
+    for (const key of ['company','city','risk','sort']) syncDashboardSelect(w(key));
     storePage = 0;
     drawStores();
     switchPanel('store');
@@ -2015,7 +2069,7 @@ function initWeekly(initial, { onDirty, onSave, openOptimization }) {
     if (!link) return;
     const {list,location} = link.dataset;
     if (activeView !== 'weekly') openOptimization();
-    openList(location || '',list);
+    openList(location || '',list,'',link.dataset.company || '');
     w('store-heading').scrollIntoView({block:'center'});
   });
   w('fullscreen').onclick = async () => {
@@ -2027,13 +2081,13 @@ function initWeekly(initial, { onDirty, onSave, openOptimization }) {
   document.addEventListener('fullscreenchange',()=>w('fullscreen').textContent=document.fullscreenElement?'退出全屏':'全屏');
 
   function drawCities() {
-    const rows = orderRows([...analysis.cities],'city',['name','rank','move','rate','share','paid','actual','promise','suggested','gap','flagged','flagOrders','user','ready','wait'],
+    const rows = orderRows([...analysis.cities],'city',['company','name','rank','move','rate','share','paid','actual','promise','suggested','gap','flagged','flagOrders','user','ready','wait'],
       (a,b) => (a.rank ?? Infinity) - (b.rank ?? Infinity) || cityRisk(a,b));
     const start = cityPage * cityLimit;
-    const head = ['城市','准时排名','排名变化','偏长占比','优化贡献', '支付单量', ...timingHeaders, '偏长门店 / 可评估', '偏长门店支付单', '用户 T 准时率', '预计出餐及时率', '骑手等餐（秒）'];
+    const head = ['子公司','城市','准时排名','排名变化','偏长占比','优化贡献', '支付单量', ...timingHeaders, '偏长门店 / 可评估', '偏长门店支付单', '用户 T 准时率', '预计出餐及时率', '骑手等餐（秒）'];
     w('cities').innerHTML = tabulate(head, rows.slice(start, start + cityLimit).map(row => {
       const s = row.stats;
-      return [`<button type="button" class="text-button" data-weekly-city="${html(row.name)}">${html(row.name)}</button>`,row.rank ?? "—",row.move == null ? "—" : markChange(signed(row.move,0)),percent(row.rate),percent(row.share), n(row.paid), ...cells(s),
+      return [html(row.company),`<button type="button" class="text-button" data-weekly-city="${html(row.name)}">${html(row.name)}</button>`,row.rank ?? "—",row.move == null ? "—" : markChange(signed(row.move,0)),percent(row.rate),percent(row.share), n(row.paid), ...cells(s),
         s ? `${flag(n(s.flagged), s.flagged > 0)} / ${n(s.matched)}` : '口径待核对',
         count(s?.flagOrders), percent(row.user), percent(row.ready), scalar(row.wait)];
     }), '', '直营城市 T 及履约指标，可横向滚动');
@@ -2053,18 +2107,18 @@ function initWeekly(initial, { onDirty, onSave, openOptimization }) {
       wait: (a,b) => (b.wait ?? -Infinity) - (a.wait ?? -Infinity)
     };
     const compare = comparators[order];
-    storeRows = orderRows(analysis.stores.filter(row => (!city || row.city === city) &&
+    storeRows = orderRows(analysis.stores.filter(row => (!w("company").value || row.company === w("company").value) && (!city || row.city === city) &&
       (filters[risk] ? filters[risk](row) : risk === 'all' || row.change === risk || row.level === risk) && (!query || (row.city + ' ' + row.name + ' ' + row.id).toLowerCase().includes(query)))
-      , 'store', ['name','city','urgency','change','streak','paid','actual','promise','suggested','gap','space','action','user','ready','wait'],
+      , 'store', ['company','name','city','urgency','change','streak','paid','actual','promise','suggested','gap','space','action','user','ready','wait'],
       (a,b) => compare?.(a,b) || b.urgency-a.urgency || priority(a,b));
     const max = Math.max(1, Math.ceil(storeRows.length / storeLimit));
     storePage = Math.min(max - 1, storePage);
-    const head = ['门店','城市','优先级','变动','连续偏长期数','支付单量', ...timingHeaders,'可缩短（分）','建议动作', '用户 T 准时率', '预计出餐及时率', '骑手等餐（秒）'];
+    const head = ['子公司','门店','城市','优先级','变动','连续偏长期数','支付单量', ...timingHeaders,'可缩短（分）','建议动作', '用户 T 准时率', '预计出餐及时率', '骑手等餐（秒）'];
     const current = storeRows.slice(storePage * storeLimit, (storePage + 1) * storeLimit);
     w('store-context').textContent = `${city || '全部城市'} · ${n(storeRows.length)} 家门店 · ${n(storeRows.filter(row => row.flagged).length)} 家承诺偏长`;
     w('excel').disabled = !storeRows.length;
     w('store-export').disabled = !storeRows.length;
-    w('stores').innerHTML = current.length ? tabulate(head, current.map(row => [
+    w('stores').innerHTML = current.length ? tabulate(head, current.map(row => [html(row.company),
       `<button class="weekly-store-name text-button" data-profile="${html(row.id)}">${html(row.name)}</button><small>${html(row.id)}</small>`, html(row.city),flag(row.level,row.urgency===3),row.change,row.streak,n(row.paid),...cells(row),scalar(row.space),
       row.action,
       percent(row.user), percent(row.ready), scalar(row.wait)
@@ -2075,7 +2129,7 @@ function initWeekly(initial, { onDirty, onSave, openOptimization }) {
 
   function switchPanel(panel) {
     activePanel = panel;
-    for (const key of ['city', 'store']) w(key + '-panel').hidden = key !== panel;
+    for (const key of ['company','city', 'store']) w(key + '-panel').hidden = key !== panel;
     el('view-weekly').querySelectorAll('[data-weekly-panel]').forEach(button => {
       button.setAttribute('aria-pressed', String(button.dataset.weeklyPanel === panel));
     });
@@ -2187,11 +2241,11 @@ function initWeekly(initial, { onDirty, onSave, openOptimization }) {
       snapshot.report.rank == null ? '' : `单量排名第 ${n(snapshot.report.rank)}`,
       snapshot.report.totalBrands == null ? '' : `对照品牌 ${n(snapshot.report.totalBrands)} 家`].filter(Boolean).join(' · ');
     const detail = ['t8','pickup','closed','done','cancel','merchant','wait','ticket'];
-    w('report-city').innerHTML = tabulate(['城市','支付单量','门店数', ...detail.map(key => labelByMetric.get(key))],
-      [...snapshot.cities].sort((a,b) => b.paid - a.paid).map(row => [html(row.name), n(row.paid), n(row.count), ...detail.map(key => metricText(key,row[key]))]));
-    w('report-top').innerHTML = tabulate(['门店','城市','商圈','支付单量', ...detail.map(key => labelByMetric.get(key))],
-      [...snapshot.stores].sort((a,b) => b.paid - a.paid).slice(0,20).map(row =>
-        [`<strong class="weekly-store-name">${html(row.name)}</strong>`, html(row.city), html(row.area), n(row.paid), ...detail.map(key => metricText(key,row[key]))]));
+    w('report-city').innerHTML = tabulate(['子公司','城市','支付单量','门店数', ...detail.map(key => labelByMetric.get(key))],
+      [...analysis.cities].sort((a,b) => b.paid - a.paid).map(row => [html(row.company),html(row.name), n(row.paid), n(row.count), ...detail.map(key => metricText(key,row[key]))]));
+    w('report-top').innerHTML = tabulate(['子公司','门店','城市','商圈','支付单量', ...detail.map(key => labelByMetric.get(key))],
+      [...analysis.stores].sort((a,b) => b.paid - a.paid).slice(0,20).map(row =>
+        [html(row.company),`<strong class="weekly-store-name">${html(row.name)}</strong>`, html(row.city), html(row.area), n(row.paid), ...detail.map(key => metricText(key,row[key]))]));
   }
 
   function drawFindings() {
@@ -2245,6 +2299,20 @@ function initWeekly(initial, { onDirty, onSave, openOptimization }) {
     const cities = [...new Set(analysis.stores.map(row => row.city))].sort((a,b) => a.localeCompare(b,'zh'));
     const selected = cities.includes(w('city').value) ? w('city').value : '';
     options(w('city'), [['', '全部城市'], ...cities.map(city => [city, city])], selected);
+    const companies = groupCompanies(analysis);
+    const selectedCompany=w('company').value;
+    options(w('company'),[['','全部子公司'],...companies.map(r=>[r.name,r.name])],companies.some(r=>r.name===selectedCompany)?selectedCompany:'');
+    const total=companies.reduce((s,r)=>s+r.paid,0);
+    for(const report of [true,false]){
+      const header=['子公司','门店数','支付单量','单量占比','偏长 / 可评估','偏长门店支付单'];
+      const rates=['用户 T 准时率','T8 准时率','预计出餐及时率'];
+      const rows=companies.map(r=>{
+        const button='<button class="text-button" data-list="all" data-company="'+html(r.name)+'">'+html(r.name)+'</button>';
+        const metrics=[percent(r.user),percent(r.t8),percent(r.ready)];
+        return [button,n(r.count),n(r.paid),percent(total?r.paid/total:null),flag(n(r.flagged),r.flagged>0)+' / '+n(r.matched),n(r.flagOrders),...(report?metrics:cells(r))];
+      });
+      w(report?'report-company':'company-panel').innerHTML='<div class="section-head"><div><h2>子公司'+(report?'履约汇总':'出餐优化')+'</h2><p>全量门店按所在省份归属，'+(report?'比率为各项有效样本按有效单量加权的估算值。':'出餐时间仅统计实际与承诺齐全的门店，按有效单量加权。')+'点击子公司查看门店。</p></div></div>'+tabulate([...header,...(report?rates:timingHeaders)],rows);
+    }
     restore();
     const history = historyFor(snapshot);
     const comparable = consecutive(history);
@@ -2263,14 +2331,14 @@ function initWeekly(initial, { onDirty, onSave, openOptimization }) {
   const baseExport = ['周期开始', '周期结束'];
   const tExport = row => [row?.actual ?? '', row?.promise ?? '', row?.suggested ?? '', row?.gap ?? ''];
   function exportCities() {
-    const head = [...baseExport,'城市','用户T排名','排名变化','偏长占比','优化贡献','门店数', ...timingHeaders,'偏长门店', '可评估门店', '偏长门店支付单量', '城市口径状态', ...fields.map(([,label]) => label)];
-    const rows = [...analysis.cities].sort((a,b) => (a.rank ?? Infinity) - (b.rank ?? Infinity) || cityRisk(a,b)).map(row => [snapshot.from, snapshot.to, row.name,row.rank ?? '',row.move ?? '',percent(row.rate),percent(row.share),row.count, ...tExport(row.stats),
+    const head = ['子公司',...baseExport,'城市','用户T排名','排名变化','偏长占比','优化贡献','门店数', ...timingHeaders,'偏长门店', '可评估门店', '偏长门店支付单量', '城市口径状态', ...fields.map(([,label]) => label)];
+    const rows = [...analysis.cities].sort((a,b) => (a.rank ?? Infinity) - (b.rank ?? Infinity) || cityRisk(a,b)).map(row => [row.company,snapshot.from, snapshot.to, row.name,row.rank ?? '',row.move ?? '',percent(row.rate),percent(row.share),row.count, ...tExport(row.stats),
       row.stats?.flagged ?? '', row.stats?.matched ?? '', row.stats?.flagOrders ?? '', row.reconciled ? '门店数和支付单量已对上' : '待核对', ...fields.map(([key]) => row[key] ?? '')]);
     downloadCsv([head, ...rows], `直营城市出餐T_${snapshot.to}.csv`);
   }
   function exportStores() {
-    const head = [...baseExport,'门店编号','门店名称','城市','商圈', ...timingHeaders,'优化提醒', ...fields.map(([,label]) => label)];
-    const rows = storeRows.map(row => [snapshot.from, snapshot.to, row.id, row.name, row.city, row.area, ...tExport(row),
+    const head = ['子公司',...baseExport,'门店编号','门店名称','城市','商圈', ...timingHeaders,'优化提醒', ...fields.map(([,label]) => label)];
+    const rows = storeRows.map(row => [row.company,snapshot.from, snapshot.to, row.id, row.name, row.city, row.area, ...tExport(row),
       row.flagged ? '承诺偏长' : row.gap == null ? '缺出餐T' : row.gap < 0 ? '承诺偏短' : '', ...fields.map(([key]) => row[key] ?? '')]);
     downloadCsv([head, ...rows], `全量门店出餐T_${snapshot.to}.csv`);
   }
@@ -2280,7 +2348,7 @@ function initWeekly(initial, { onDirty, onSave, openOptimization }) {
     cityPage = storePage = 0;
     draw();
   });
-  for (const key of ['city', 'risk', 'sort', 'query']) {
+  for (const key of scopeKeys) {
     w(key).addEventListener(key === 'query' ? 'input' : 'change', event => {
       if (event.isComposing) return;
       if (key === 'sort') sorting.store = null;
@@ -2320,7 +2388,7 @@ function initWeekly(initial, { onDirty, onSave, openOptimization }) {
     sorting.store = null;
     w('global').value = '';
     w('query').value = '';
-    for (const key of ['city', 'risk', 'sort']) {
+    for (const key of ['company','city', 'risk', 'sort']) {
       w(key).selectedIndex = 0;
       syncDashboardSelect(w(key));
     }
