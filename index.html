@@ -2160,7 +2160,7 @@ function initWeekly(initial, { onDirty, onSave, openOptimization }) {
       const changes = [caption,coloredDifference('actual',row.actual,previous.item.actual),
         coloredDifference('promise',row.promise,previous.item.promise),coloredDifference('gap',row.gap,previous.timing.gap),
         coloredDifference('ready',row.ready,previous.item.ready),coloredDifference('user',row.user,previous.item.user),coloredDifference('wait',row.wait,previous.item.wait)];
-      history.splice(1,0,changes);
+      history.unshift(changes);
       comparison = '<p class="history-note">对照 '+period(previous.report)+' · '+
         (isWeek(previous.report) && isWeek(snapshot) ? '比率差值以百分点表示' : archiveNote(previous.report)+'，不计入连续偏长')+'</p>';
     }
